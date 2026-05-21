@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insta Reel View Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f0f0f;
+            --card-bg: #1a1a1a;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --ig-gradient: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --error-color: #f44336;
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Notifications & Header */
+        #alert-banner {
+            display: none;
+            background-color: rgba(244, 67, 54, 0.1);
+            border: 1px solid var(--error-color);
+            color: var(--error-color);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            text-align: center;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: var(--ig-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .bonus-summary {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid var(--success-color);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--success-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Form Section */
+        .form-section {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: var(--ig-gradient);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        input {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #833ab4;
+            background-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(131, 58, 180, 0.2);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: var(--ig-gradient);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(253, 29, 29, 0.4);
+        }
+
+        /* Dashboard */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn-clear {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            color: var(--text-muted);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Card */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            position: relative;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-out forwards;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .reel-url {
+            color: #fd1d1d;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            word-break: break-all;
+        }
+
+        .reel-url:hover {
+            text-decoration: underline;
+        }
+
+        .btn-delete {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .btn-delete:hover {
+            color: var(--error-color);
+            background: rgba(244, 67, 54, 0.1);
+        }
+
+        /* Progress Steps */
+        .progress-tracker {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        .progress-tracker::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            right: 15px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 1;
+        }
+
+        .progress-tracker::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            width: var(--progress-width, 0%);
+            height: 2px;
+            background: var(--ig-gradient);
+            z-index: 1;
+            transition: width 0.5s ease;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+            min-width: 50px;
+        }
+
+        .step-circle {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background-color: var(--card-bg);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-circle {
+            border-color: #fd1d1d;
+            box-shadow: 0 0 10px rgba(253, 29, 29, 0.4);
+        }
+
+        .step.completed .step-circle {
+            background: var(--ig-gradient);
+            border-color: transparent;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .step.active .step-label {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .step-views {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .step-date {
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .step.completed .step-views {
+            color: var(--text-main);
+        }
+
+        /* Checkpoint Action area */
+        .action-area {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 16px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .timer-text {
+            color: var(--warning-color);
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-action {
+            background: var(--success-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .btn-action:hover {
+            background: #43a047;
+            animation: none;
+            transform: scale(1.05);
+        }
+
+        /* Inline Input */
+        .inline-input-group {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .inline-input-group input {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            min-width: 0;
+        }
+
+        .btn-save {
+            background: var(--ig-gradient);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        /* Result Area */
+        .result-area {
+            text-align: center;
+            padding: 10px 0;
+        }
+        
+        .milestone-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .bonus-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--success-color);
+            margin-top: 5px;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .no-bonus {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: bottom 0.4s cubic-bezier(0.68, -0.55, 0.26, 1.55);
+            z-index: 1000;
+        }
+
+        #toast.show {
+            bottom: 30px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .header-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .form-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .input-group {
+                min-width: 100%;
+            }
+            .btn-primary {
+                width: 100%;
+                margin-top: 10px;
+            }
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+            .progress-tracker::before, .progress-tracker::after {
+                left: 10px; right: 10px;
+            }
+            .step {
+                min-width: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Alert Banner -->
+    <div id="alert-banner"></div>
+
+    <!-- Header -->
+    <div class="header-container">
+        <h1>InstaTracker</h1>
+        <div class="bonus-summary">
+            <span>Total Bonus:</span>
+            <span id="total-bonus-display">₹0</span>
+        </div>
+    </div>
+
+    <!-- Add Form -->
+    <div class="form-section">
+        <form id="add-monitor-form" class="form-row">
+            <div class="input-group">
+                <label for="reelUrl">Instagram Reel URL</label>
+                <input type="url" id="reelUrl" placeholder="https://www.instagram.com/reel/..." required autocomplete="off">
+            </div>
+            <button type="submit" class="btn-primary">Start Monitoring ✨</button>
+        </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard-header">
+        <h2>Your Monitors</h2>
+        <button class="btn-clear" onclick="clearAllMonitors()">Clear All 🗑️</button>
+    </div>
+    <div id="dashboard" class="cards-container">
+        <!-- Cards will be injected here via JS -->
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <script>
+        // Constants & Milestones
+        const MILESTONES = [
+            { min: 1000000, name: "👑 Million Club", bonus: 500 },
+            { min: 500000, name: "💥 Mega Viral", bonus: 250 },
+            { min: 100000, name: "🚀 Viral", bonus: 150 },
+            { min: 50000, name: "⭐ Popular", bonus: 100 },
+            { min: 15000, name: "🔥 Rising", bonus: 50 },
+            { min: 0, name: "👀 Just Getting Started", bonus: 0 }
+        ];
+
+        // Times in ms for checkpoints
+        const CHECKPOINT_TIMES = {
+            'check24h': 24 * 60 * 60 * 1000,
+            'check48h': 48 * 60 * 60 * 1000,
+            'check72h': 72 * 60 * 60 * 1000,
+        };
+
+        // State
+        let monitors = JSON.parse(localStorage.getItem('igMonitors')) || [];
+        let timerInterval = null;
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+            startTimer();
+        });
+
+        // Form Submit
+        document.getElementById('add-monitor-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const urlInput = document.getElementById('reelUrl');
+            
+            const newMonitor = {
+                id: Date.now().toString(),
+                reelUrl: urlInput.value.trim(),
+                initialViews: null,
+                startTime: Date.now(),
+                check24h: { views: null, enteredAt: null },
+                check48h: { views: null, enteredAt: null },
+                check72h: { views: null, enteredAt: null },
+                bonusEarned: 0,
+                completed: false
+            };
+
+            monitors.unshift(newMonitor);
+            saveData();
+            renderDashboard();
+            
+            urlInput.value = '';
+            
+            showToast("✅ Monitoring started!");
+        });
+
+        // Core Functions
+        function saveData() {
+            localStorage.setItem('igMonitors', JSON.stringify(monitors));
+        }
+
+        function calculateBonus(views) {
+            for (let m of MILESTONES) {
+                if (views >= m.min) return { bonus: m.bonus, name: m.name };
+            }
+            return { bonus: 0, name: "👀 Just Getting Started" };
+        }
+
+        function formatNumber(num) {
+            if (num === null || num === undefined) return '-';
+            return new Intl.NumberFormat('en-IN').format(num);
+        }
+
+        function shortenUrl(url) {
+            try {
+                const urlObj = new URL(url);
+                let short = urlObj.hostname + urlObj.pathname;
+                short = short.replace('www.', '');
+                if (short.length > 30) return short.substring(0, 27) + '...';
+                return short;
+            } catch {
+                return url.length > 30 ? url.substring(0, 27) + '...' : url;
+            }
+        }
+
+        function formatDateTime(timestamp) {
+            if (!timestamp) return '';
+            const d = new Date(timestamp);
+            const dStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+            const tStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            return `${dStr}<br>${tStr}`;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function clearAllMonitors() {
+            if(monitors.length === 0) return;
+            if(confirm("Are you sure you want to clear all monitors? This cannot be undone.")) {
+                monitors = [];
+                saveData();
+                renderDashboard();
+                showToast("🗑️ All monitors cleared");
+            }
+        }
+
+        function deleteMonitor(id) {
+            if(confirm("Delete this monitor?")) {
+                monitors = monitors.filter(m => m.id !== id);
+                saveData();
+                renderDashboard();
+            }
+        }
+
+        // Timer Logic
+        function startTimer() {
+            if(timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                renderDashboard(false);
+            }, 60000); // every minute
+        }
+
+        function getNextCheckpointInfo(monitor) {
+            const now = Date.now();
+            const elapsed = now - monitor.startTime;
+
+            if (monitor.check24h.views === null) {
+                return evaluateCheckpoint('check24h', elapsed, monitor.startTime);
+            }
+            if (monitor.check48h.views === null) {
+                return evaluateCheckpoint('check48h', elapsed, monitor.startTime);
+            }
+            if (monitor.check72h.views === null) {
+                return evaluateCheckpoint('check72h', elapsed, monitor.startTime);
+            }
+            return { type: 'completed' };
+        }
+
+        function evaluateCheckpoint(checkpointName, elapsed, startTime) {
+            const targetTime = CHECKPOINT_TIMES[checkpointName];
+            if (elapsed >= targetTime) {
+                return { type: 'ready', step: checkpointName };
+            } else {
+                const remaining = targetTime - elapsed;
+                return { type: 'waiting', step: checkpointName, remainingMs: remaining };
+            }
+        }
+
+        function formatTimeRemaining(ms) {
+            const totalMins = Math.floor(ms / 60000);
+            const hours = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            if (hours > 0) {
+                return `${hours}h ${mins}m`;
+            }
+            return `${mins}m`;
+        }
+
+        // Rendering
+        function renderDashboard(fullRender = true) {
+            const container = document.getElementById('dashboard');
+            
+            // Avoid disrupting active typing
+            if (!fullRender && document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.id.startsWith('input-')) {
+                return; 
+            }
+
+            if (monitors.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                        <p>No reels being monitored yet.</p>
+                        <p style="font-size: 0.9rem; margin-top: 8px;">Add one above to get started!</p>
+                    </div>
+                `;
+                updateHeaderAndAlerts(0, 0);
+                return;
+            }
+
+            let html = '';
+            let totalBonus = 0;
+            let overdueCount = 0;
+
+            monitors.forEach(monitor => {
+                totalBonus += monitor.bonusEarned || 0;
+                
+                const nextCheck = getNextCheckpointInfo(monitor);
+                if (nextCheck.type === 'ready') overdueCount++;
+
+                html += createCardHTML(monitor, nextCheck);
+            });
+
+            container.innerHTML = html;
+            updateHeaderAndAlerts(totalBonus, overdueCount);
+        }
+
+        function updateHeaderAndAlerts(totalBonus, overdueCount) {
+            document.getElementById('total-bonus-display').textContent = `₹${formatNumber(totalBonus)}`;
+            
+            const alertBanner = document.getElementById('alert-banner');
+            if (overdueCount > 0) {
+                alertBanner.textContent = `⚠️ ${overdueCount} reel${overdueCount>1?'s':''} need view updates! Check your dashboard.`;
+                alertBanner.style.display = 'block';
+            } else {
+                alertBanner.style.display = 'none';
+            }
+        }
+
+        function createCardHTML(monitor, nextCheck) {
+            const s24_done = monitor.check24h.views !== null;
+            const s48_done = monitor.check48h.views !== null;
+            const s72_done = monitor.check72h.views !== null;
+
+            let progressPercent = 0;
+            if (s72_done) progressPercent = 100;
+            else if (s48_done) progressPercent = 66.66;
+            else if (s24_done) progressPercent = 33.33;
+
+            let actionHtml = '';
+            
+            if (monitor.completed) {
+                const milestone = calculateBonus(monitor.check72h.views);
+                actionHtml = `
+                    <div class="result-area">
+                        <div class="milestone-badge">${milestone.name}</div>
+                        ${monitor.bonusEarned > 0 
+                            ? `<div class="bonus-text">🎉 You earned ₹${monitor.bonusEarned} bonus!</div>` 
+                            : `<div class="no-bonus">No bonus earned</div>`
+                        }
+                    </div>
+                `;
+            } else if (nextCheck.type === 'ready') {
+                const stepLabel = nextCheck.step.replace('check', '');
+                actionHtml = `
+                    <div id="action-${monitor.id}" class="action-area">
+                        <button class="btn-action" onclick="showInput('${monitor.id}', '${nextCheck.step}')">
+                            Enter ${stepLabel} Views 🔔
+                        </button>
+                    </div>
+                `;
+            } else if (nextCheck.type === 'waiting') {
+                actionHtml = `
+                    <div class="action-area">
+                        <div class="timer-text">
+                            ⏳ Next check in: ${formatTimeRemaining(nextCheck.remainingMs)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="card" id="card-${monitor.id}">
+                    <div class="card-header">
+                        <a href="${monitor.reelUrl}" target="_blank" class="reel-url" title="${monitor.reelUrl}">
+                            🔗 ${shortenUrl(monitor.reelUrl)}
+                        </a>
+                        <button class="btn-delete" onclick="deleteMonitor('${monitor.id}')" title="Delete Monitor">🗑️</button>
+                    </div>
+
+                    <div class="progress-tracker" style="--progress-width: ${progressPercent}%;">
+                        <div class="step completed">
+                            <div class="step-circle">✓</div>
+                            <div class="step-label">0h</div>
+                            <div class="step-views">${formatNumber(monitor.initialViews)}</div>
+                            <div class="step-date">${formatDateTime(monitor.startTime)}</div>
+                        </div>
+                        
+                        <div class="step ${s24_done ? 'completed' : (nextCheck.step === 'check24h' ? 'active' : '')}">
+                            <div class="step-circle">${s24_done ? '✓' : '●'}</div>
+                            <div class="step-label">24h</div>
+                            <div class="step-views">${s24_done ? formatNumber(monitor.check24h.views) : '-'}</div>
+                            <div class="step-date">${s24_done ? formatDateTime(monitor.check24h.enteredAt) : ''}</div>
+                        </div>
+                        
+                        <div class="step ${s48_done ? 'completed' : (nextCheck.step === 'check48h' ? 'active' : '')}">
+                            <div class="step-circle">${s48_done ? '✓' : '●'}</div>
+                            <div class="step-label">48h</div>
+                            <div class="step-views">${s48_done ? formatNumber(monitor.check48h.views) : '-'}</div>
+                            <div class="step-date">${s48_done ? formatDateTime(monitor.check48h.enteredAt) : ''}</div>
+                        </div>
+                        
+                        <div class="step ${s72_done ? 'completed' : (nextCheck.step === 'check72h' ? 'active' : '')}">
+                            <div class="step-circle">${s72_done ? '✓' : '●'}</div>
+                            <div class="step-label">72h</div>
+                            <div class="step-views">${s72_done ? formatNumber(monitor.check72h.views) : '-'}</div>
+                            <div class="step-date">${s72_done ? formatDateTime(monitor.check72h.enteredAt) : ''}</div>
+                        </div>
+                    </div>
+
+                    ${actionHtml}
+                </div>
+            `;
+        }
+
+        // Interaction Functions
+        window.showInput = function(monitorId, step) {
+            const actionContainer = document.getElementById(`action-${monitorId}`);
+            if(!actionContainer) return;
+
+            const stepLabel = step.replace('check', '');
+
+            actionContainer.innerHTML = `
+                <div class="inline-input-group">
+                    <input type="number" id="input-${monitorId}" placeholder="Views at ${stepLabel}" min="0">
+                    <button class="btn-save" onclick="saveViews('${monitorId}', '${step}')">Save</button>
+                    <button class="btn-clear" onclick="renderDashboard()">Cancel</button>
+                </div>
+            `;
+            
+            // Focus input
+            setTimeout(() => {
+                const inp = document.getElementById(`input-${monitorId}`);
+                if(inp) inp.focus();
+            }, 50);
+        };
+
+        window.saveViews = function(monitorId, step) {
+            const input = document.getElementById(`input-${monitorId}`);
+            if(!input || input.value === '') return;
+            
+            const views = parseInt(input.value, 10);
+            if(isNaN(views) || views < 0) return;
+
+            const monitorIndex = monitors.findIndex(m => m.id === monitorId);
+            if(monitorIndex === -1) return;
+
+            const monitor = monitors[monitorIndex];
+            monitor[step] = {
+                views: views,
+                enteredAt: Date.now()
+            };
+
+            // If 72h entered, calculate bonus and mark complete
+            if(step === 'check72h') {
+                monitor.completed = true;
+                const result = calculateBonus(views);
+                monitor.bonusEarned = result.bonus;
+                showToast("🎉 72h check complete!");
+            } else {
+                showToast("✅ Views saved!");
+            }
+
+            saveData();
+            renderDashboard();
+        };
+
+    </script>
+</body>
+</html>

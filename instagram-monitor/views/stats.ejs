@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+<h2>Statistics Overview</h2>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value"><%= totalMonitored %></div>
+        <div class="stat-label">Total Reels Monitored</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color: var(--success-color); -webkit-text-fill-color: var(--success-color); background: none;">₹<%= totalBonus.toLocaleString() %></div>
+        <div class="stat-label">Total Bonus Earned</div>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3 style="margin-bottom: 15px;">Account Breakdown</h3>
+        <ul style="list-style: none; text-align: left; max-width: 200px; margin: 0 auto;">
+            <li style="margin-bottom: 10px; display: flex; justify-content: space-between;">
+                <span class="account-tag tag-nizal">Nizal Makeovers</span> 
+                <strong><%= breakdown['Nizal Makeovers'] %></strong>
+            </li>
+            <li style="margin-bottom: 10px; display: flex; justify-content: space-between;">
+                <span class="account-tag tag-kochi">Team in Kochi</span> 
+                <strong><%= breakdown['Team in Kochi'] %></strong>
+            </li>
+            <li style="display: flex; justify-content: space-between;">
+                <span class="account-tag tag-other">Other</span> 
+                <strong><%= breakdown['Other'] %></strong>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="stat-card">
+        <h3 style="margin-bottom: 15px;">Best Performing Reel</h3>
+        <% if (bestReel) { %>
+            <div style="font-size: 2rem; font-weight: 700; color: #fd1d1d; margin-bottom: 10px;">
+                <%= maxViews.toLocaleString() %> views
+            </div>
+            <div>
+                <a href="<%= bestReel.reelUrl %>" target="_blank" style="color: white; text-decoration: none;">🔗 <%= bestReel.ownerUsername || 'View Reel' %></a>
+            </div>
+            <div style="margin-top: 10px;">
+                <span class="account-tag 
+                    <%= bestReel.accountTag === 'Nizal Makeovers' ? 'tag-nizal' : (bestReel.accountTag === 'Team in Kochi' ? 'tag-kochi' : 'tag-other') %>
+                "><%= bestReel.accountTag %></span>
+            </div>
+        <% } else { %>
+            <p style="color: var(--text-muted);">No reels data available yet.</p>
+        <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

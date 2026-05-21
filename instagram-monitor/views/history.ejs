@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+
+<h2>Bonus History</h2>
+
+<div class="bonus-earned" style="margin-bottom: 20px;">
+    Total Bonus Earned: ₹<%= totalBonus.toLocaleString() %>
+</div>
+
+<% if (monitors.length === 0) { %>
+    <div style="text-align: center; padding: 40px; background: var(--card-bg); border-radius: var(--border-radius);">
+        <p style="color: var(--text-muted);">No completed monitors yet.</p>
+    </div>
+<% } else { %>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Account</th>
+                    <th>Reel URL</th>
+                    <th>3m Views</th>
+                    <th>Bonus</th>
+                    <th>Completed Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% monitors.forEach(m => { 
+                    let tagClass = 'tag-other';
+                    if (m.accountTag === 'Nizal Makeovers') tagClass = 'tag-nizal';
+                    else if (m.accountTag === 'Team in Kochi') tagClass = 'tag-kochi';
+                %>
+                <tr>
+                    <td><span class="account-tag <%= tagClass %>"><%= m.accountTag %></span></td>
+                    <td><a href="<%= m.reelUrl %>" target="_blank" style="color: #fd1d1d; text-decoration: none;">🔗 <%= m.ownerUsername || 'View Reel' %></a></td>
+                    <td style="font-weight: 600;"><%= m.check72h && m.check72h.views ? m.check72h.views.toLocaleString() : '-' %></td>
+                    <td style="color: var(--success-color); font-weight: 700;">₹<%= m.bonusEarned %></td>
+                    <td><%= (m.check72h && m.check72h.fetchedAt) ? new Date(m.check72h.fetchedAt).toLocaleDateString() : '-' %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+<% } %>
+
+<%- include('partials/footer') %>

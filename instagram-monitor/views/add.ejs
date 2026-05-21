@@ -1,0 +1,86 @@
+<%- include('partials/header') %>
+
+<h2>Add New Monitor</h2>
+
+<% if (error) { %>
+    <div style="background: rgba(244, 67, 54, 0.1); color: var(--error-color); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--error-color);">
+        <%= error %>
+    </div>
+<% } %>
+
+<div class="form-section">
+    <form action="/add" method="POST" id="addForm">
+        <div class="form-group">
+            <label for="reelUrl">Instagram Reel/Video URL</label>
+            <input type="url" name="reelUrl" id="reelUrl" placeholder="https://www.instagram.com/reel/..." required>
+        </div>
+        
+        <div class="form-group">
+            <label for="accountTag">Account Tag</label>
+            <select name="accountTag" id="accountTag" required>
+                <option value="Nizal Makeovers">Nizal Makeovers</option>
+                <option value="Team in Kochi">Team in Kochi</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        
+        <button type="submit" class="btn-primary" id="submitBtn">Start Monitoring ✨</button>
+    </form>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div class="loading-text">Fetching Initial Reel Data...</div>
+    <div class="loading-subtext">This may take up to 30 seconds. Please do not close the page.</div>
+</div>
+
+<style>
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(10, 10, 15, 0.85);
+        backdrop-filter: blur(8px);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        color: white;
+    }
+    .spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        border-top-color: #8a2be2; /* Indigo/Purple accent */
+        border-right-color: #4b0082;
+        animation: spin 1s linear infinite;
+        margin-bottom: 20px;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    .loading-text {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        background: linear-gradient(90deg, #b176ff, #6f22d9);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .loading-subtext {
+        font-size: 0.95rem;
+        color: #aaa;
+    }
+</style>
+
+<script>
+    document.getElementById('addForm').addEventListener('submit', function() {
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerText = 'Fetching...';
+    });
+</script>
+
+<%- include('partials/footer') %>

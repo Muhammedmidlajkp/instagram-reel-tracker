@@ -1,0 +1,118 @@
+<%- include('partials/header') %>
+
+<h2>Active Monitors</h2>
+<div class="cards-container">
+    <% if (monitors.length === 0) { %>
+        <p style="color: var(--text-muted);">No active monitors. Add one to get started!</p>
+    <% } %>
+    <% monitors.forEach(m => { 
+        let tagClass = 'tag-other';
+        if (m.accountTag === 'Nizal Makeovers') tagClass = 'tag-nizal';
+        else if (m.accountTag === 'Team in Kochi') tagClass = 'tag-kochi';
+        
+        const s24 = m.check24h && m.check24h.views !== null;
+        const s48 = m.check48h && m.check48h.views !== null;
+        const s72 = m.check72h && m.check72h.views !== null;
+        let progress = 0;
+        if(s72) progress = 100;
+        else if(s48) progress = 66.6;
+        else if(s24) progress = 33.3;
+
+        let nextCheckTime = m.startTime.getTime();
+        let targetStr = '';
+        if(!s24) { nextCheckTime += 60*1000; targetStr = '1m check'; }
+        else if(!s48) { nextCheckTime += 2*60*1000; targetStr = '2m check'; }
+        else if(!s72) { nextCheckTime += 3*60*1000; targetStr = '3m check'; }
+    %>
+    <div class="card">
+        <div class="card-header">
+            <span class="account-tag <%= tagClass %>"><%= m.accountTag %></span>
+            <form action="/delete/<%= m._id %>" method="POST" style="margin:0;">
+                <button type="submit" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.2rem;">🗑️</button>
+            </form>
+        </div>
+        
+        <div class="reel-info">
+            <% if(m.thumbnailUrl) { %>
+                <img src="<%= m.thumbnailUrl %>" class="thumbnail" alt="Reel Thumbnail">
+            <% } else { %>
+                <div class="thumbnail"></div>
+            <% } %>
+            <div>
+                <a href="<%= m.reelUrl %>" target="_blank" class="reel-url">🔗 <%= m.ownerUsername || 'Instagram Reel' %></a>
+                <div style="font-size:0.8rem; color:var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">
+                    <%= m.caption %>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-tracker">
+            <div class="progress-bar-fill" style="width: <%= progress %>%;"></div>
+            
+            <div class="step completed">
+                <div class="step-circle">✓</div>
+                <div class="step-label">0m</div>
+                <div class="step-views"><%= m.initialViews ? m.initialViews.toLocaleString() : '-' %></div>
+            </div>
+            
+            <div class="step <%= s24 ? 'completed' : (!s24 ? 'active' : '') %>">
+                <div class="step-circle"><%= s24 ? '✓' : '●' %></div>
+                <div class="step-label">1m</div>
+                <div class="step-views"><%= s24 ? m.check24h.views.toLocaleString() : '-' %></div>
+            </div>
+            
+            <div class="step <%= s48 ? 'completed' : (s24 && !s48 ? 'active' : '') %>">
+                <div class="step-circle"><%= s48 ? '✓' : '●' %></div>
+                <div class="step-label">2m</div>
+                <div class="step-views"><%= s48 ? m.check48h.views.toLocaleString() : '-' %></div>
+            </div>
+            
+            <div class="step <%= s72 ? 'completed' : (s48 && !s72 ? 'active' : '') %>">
+                <div class="step-circle"><%= s72 ? '✓' : '●' %></div>
+                <div class="step-label">3m</div>
+                <div class="step-views"><%= s72 ? m.check72h.views.toLocaleString() : '-' %></div>
+            </div>
+        </div>
+
+        <% if (!s72) { %>
+            <div class="timer" data-target="<%= nextCheckTime %>">
+                ⏳ Next <%= targetStr %> in: <span class="time-left">--:--</span>
+            </div>
+        <% } %>
+
+    </div>
+    <% }) %>
+</div>
+
+<script>
+function updateTimers() {
+    const now = Date.now();
+    document.querySelectorAll('.timer').forEach(timer => {
+        const target = parseInt(timer.getAttribute('data-target'));
+        const diff = target - now;
+        
+        const span = timer.querySelector('.time-left');
+        
+        if (diff <= 0) {
+            span.innerHTML = "Fetching soon...";
+            span.style.color = "var(--success-color)";
+            return;
+        }
+        
+        const totalMins = Math.floor(diff / 60000);
+        const hours = Math.floor(totalMins / 60);
+        const mins = totalMins % 60;
+        
+        if (hours > 0) {
+            span.innerText = `${hours}h ${mins}m`;
+        } else {
+            span.innerText = `${mins}m`;
+        }
+    });
+}
+
+setInterval(updateTimers, 60000);
+updateTimers();
+</script>
+
+<%- include('partials/footer') %>
